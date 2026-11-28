@@ -36,14 +36,14 @@ markdown-conversion-utilities/
 
 * **Browser Utilities:** Standalone HTML/JavaScript pages in web/ for client-side conversion, copying, and .md download without a server.
 
-##Usage
-###Python Scripts
+## Usage
+### Python Scripts
 ```PowerShell
 py -3.15 .\python\csv_to_markdown.py .\python\orders.csv
 py -3.15 .\python\text_to_markdown.py .\python\scheduled.txt -c 3
 ```
-###Browser Utilities
+### Browser Utilities
 Open web/csv_converter.html or web/text_converter.html in a browser, paste or load input data, and copy or download the generated Markdown table.
 
-##Author
+## Author
 Developed as part of an ongoing independent technical documentation and workflow automation project.
