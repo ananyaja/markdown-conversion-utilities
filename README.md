@@ -19,11 +19,17 @@ markdown-conversion-utilities/
 ├── python/
 │   ├── csv_to_markdown.py
 │   └── text_to_markdown.py
+├── results/
+│   ├── orders.md
+│   └── scheduled.md
+├── samples/
+│   ├── orders.csv
+│   └── scheduled.txt
 └── web/
     ├── csv_converter.html
     └── text_converter.html
-    ```
-##Key Features
+```
+## Key Features
 * **Separate Focused Scripts:** Dedicated tools for delimited files (csv_to_markdown.py) and multi-line text blocks (text_to_markdown.py) rather than one mixed script.
 
 * **Table Alignment & Escaping:** Pads uneven rows, escapes | characters inside cells, and warns on leftover lines in chunk mode.
