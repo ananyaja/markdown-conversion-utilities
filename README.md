@@ -1,10 +1,10 @@
 # Markdown Conversion Utilities
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Frontend](https://img.shields.io/badge/web-HTML5%20%7C%20CSS3%20%7C%20JS-orange.svg)](#2-web-utilities)
+[![Python 3.7+](https://img.shields.io/badge/python-3.7%2B-blue.svg)](https://www.python.org/)
+[![Frontend](https://img.shields.io/badge/web-HTML5%20%7C%20CSS3%20%7C%20JS-orange.svg)](#browser-utilities)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A lightweight, dual-environment utility suite that reduces documentation friction by converting raw text chunks and CSV data into formatted Markdown tables.
+Focused utilities for converting delimited tables and multi-line text blocks into clean Markdown tables.
 
 Built for both script/pipeline processing (Python) and browser execution (HTML/JavaScript).
 
@@ -14,11 +14,30 @@ Built for both script/pipeline processing (Python) and browser execution (HTML/J
 
 ```text
 markdown-conversion-utilities/
-├── LICENSE                    # Repository license
-├── README.md                  # Project documentation
+├── LICENSE
+├── README.md
 ├── python/
-│   ├── csv_to_markdown.py     # Python backend CSV-to-Markdown converter
-│   └── text_to_markdown.py    # Python text chunk (Time/Focus/Activity) parser
+│   ├── csv_to_markdown.py
+│   └── text_to_markdown.py
 └── web/
-    ├── csv_converter.html     # Interactive browser-based CSV converter with dark mode
-    └── text_converter.html    # Interactive browser-based text chunk converter with dark mode
+    ├── csv_converter.html
+    └── text_converter.html
+    ```
+##Key Features
+* **Separate Focused Scripts:** Dedicated tools for delimited files (csv_to_markdown.py) and multi-line text blocks (text_to_markdown.py) rather than one mixed script.
+
+* **Table Alignment & Escaping:** Pads uneven rows, escapes | characters inside cells, and warns on leftover lines in chunk mode.
+
+* **Browser Utilities:** Standalone HTML/JavaScript pages in web/ for client-side conversion, copying, and .md download without a server.
+
+##Usage
+###Python Scripts
+```PowerShell
+py -3.15 .\python\csv_to_markdown.py .\python\orders.csv
+py -3.15 .\python\text_to_markdown.py .\python\scheduled.txt -c 3
+```
+###Browser Utilities
+Open web/csv_converter.html or web/text_converter.html in a browser, paste or load input data, and copy or download the generated Markdown table.
+
+##Author
+Developed as part of an ongoing independent technical documentation and workflow automation project.

@@ -1,0 +1,6 @@
+order_id,order_date,amount,status
+101,2026-11-20,250.00,paid
+102,2026-11-21,400.50,paid
+103,2026-11-22,-10.00,refund
+103,2026-11-22,400.50,paid
+104,2026-11-23,invalid,pending
