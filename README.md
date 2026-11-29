@@ -4,6 +4,13 @@
 [![Frontend](https://img.shields.io/badge/web-HTML5%20%7C%20CSS3%20%7C%20JS-orange.svg)](#browser-utilities)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+> **Live Web App:** [https://ananyaja.github.io/markdown-conversion-utilities/](https://ananyaja.github.io/markdown-conversion-utilities/)
+
+Converts raw CSV datasets and structured plain-text notes into clean, properly aligned GitHub Markdown tables and lists.  
+Available both as unified Python CLI scripts (`python/`) for batch automation and a zero-dependency browser interface (`index.html`) with live formatting options.  
+
+Eliminates manual pipe-table alignment and repetitive documentation formatting.
+
 Focused utilities for converting delimited tables and multi-line text blocks into clean Markdown tables.
 
 Built for both script/pipeline processing (Python) and browser execution (HTML/JavaScript).
