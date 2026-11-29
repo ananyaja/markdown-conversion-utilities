@@ -8,6 +8,8 @@ Focused utilities for converting delimited tables and multi-line text blocks int
 
 Built for both script/pipeline processing (Python) and browser execution (HTML/JavaScript).
 
+> **What it does:** Converts raw CSV tables and plain structured notes into clean, properly aligned GitHub Markdown via unified Python CLI scripts (`python/`) or a zero-dependency browser interface (`index.html`). Eliminates manual pipe-table formatting and repetitive documentation cleanup.
+
 ---
 
 ## Repository Structure
