@@ -46,7 +46,7 @@ py -3.15 .\python\csv_to_markdown.py .\python\orders.csv
 py -3.15 .\python\text_to_markdown.py .\python\scheduled.txt -c 3
 ```
 ### Browser Utilities
-Open web/csv_converter.html or web/text_converter.html in a browser, paste or load input data, and copy or download the generated Markdown table.
+Open the live GitHub Pages site (index.html), or launch web/csv_converter.html / web/text_converter.html locally in any browser to paste or load input data and copy or download the generated Markdown.
 
 ## Author
-Developed as part of an ongoing independent technical documentation and workflow automation project.
+Developed by Ananyaja Debadipta as part of an ongoing independent technical documentation and workflow automation project.
