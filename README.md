@@ -16,6 +16,7 @@ Built for both script/pipeline processing (Python) and browser execution (HTML/J
 
 ```text
 markdown-conversion-utilities/
+├── index.html
 ├── LICENSE
 ├── README.md
 ├── python/
