@@ -1,147 +1,153 @@
-from __future__ import annotations
-
 import argparse
 import csv
 from pathlib import Path
-import sys
-from typing import List, Optional, Tuple
+import re
+import textwrap
 
 
-def detect_delimiter(sample_text: str, explicit_delim: Optional[str]) -> str:
-    """Detect delimiter from sample text or return the explicitly requested delimiter."""
-    if explicit_delim:
-        return explicit_delim
-    try:
-        dialect = csv.Sniffer().sniff(sample_text, delimiters=",\t|;")
-        return dialect.delimiter
-    except csv.Error:
-        return ","
+def clean_text(value: object) -> str:
+  return re.sub(r"\s+", " ", str(value or "").strip())
 
 
-def parse_rows(lines: List[str], delimiter: str) -> List[List[str]]:
-    """Parse lines into rows based on the chosen delimiter."""
-    if delimiter == "|":
-        rows: List[List[str]] = []
-        for line in lines:
-            stripped = line.strip()
-            if not stripped:
-                continue
-            inner = stripped.strip("|")
-            # Skip existing Markdown table separator rows such as "| --- | --- |"
-            if inner and all(ch in "-: | " for ch in inner) and "-" in inner:
-                continue
-            cells = [cell.strip() for cell in inner.split("|")]
-            rows.append(cells)
-        return rows
-
-    reader = csv.reader(lines, delimiter=delimiter, skipinitialspace=True)
-    return [
-        [cell.strip() for cell in row]
-        for row in reader
-        if any(cell.strip() for cell in row)
-    ]
+def split_chunks(text: str, chunk_size: int) -> list[str]:
+  cleaned = clean_text(text)
+  if not cleaned:
+    return []
+  return textwrap.wrap(
+      cleaned,
+      width=max(1, int(chunk_size)),
+      break_long_words=True,
+      break_on_hyphens=False,
+  )
 
 
-def normalize_table_rows(rows: List[List[str]]) -> Tuple[List[str], List[List[str]]]:
-    """Pad uneven rows and separate headers from body rows."""
-    if not rows:
-        raise ValueError("Input contains no non-empty rows.")
-
-    max_cols = max(len(row) for row in rows)
-    if max_cols == 0:
-        raise ValueError("Input rows contain zero columns.")
-
-    padded = [
-        [row[i] if i < len(row) else "" for i in range(max_cols)]
-        for row in rows
-    ]
-    headers = [h if h else "col_{0}".format(idx + 1) for idx, h in enumerate(padded[0])]
-    data_rows = padded[1:] if len(padded) > 1 else []
-    return headers, data_rows
+def wrap_br(text: str, limit: int) -> str:
+  cleaned = clean_text(text)
+  if not cleaned:
+    return ""
+  escaped = cleaned.replace("|", "\\|")
+  if len(cleaned) <= limit:
+    return escaped
+  lines = textwrap.wrap(
+      cleaned,
+      width=max(1, int(limit)),
+      break_long_words=True,
+      break_on_hyphens=False,
+  )
+  return "<br>".join(part.replace("|", "\\|") for part in lines)
 
 
-def escape_md_cell(value: str) -> str:
-    """Escape characters that break Markdown table cells."""
-    return value.replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+def rows_to_markdown(rows: list[list[str]], limits: list[int] | None = None) -> str:
+  if not rows:
+    return ""
+  num_cols = max(len(r) for r in rows)
+  padded = [
+      [clean_text(c) for c in r] + [""] * (num_cols - len(r)) for r in rows
+  ]
+  max_lens = [
+      max((len(padded[r][c]) for r in range(len(padded))), default=0)
+      for c in range(num_cols)
+  ]
+  active_limits = limits if limits and len(limits) == num_cols else max_lens
+
+  for idx, header in enumerate(padded[0]):
+    label = header or f"Column_{idx + 1}"
+    print(f"{label}: max {max_lens[idx]} chars | wrap limit {active_limits[idx]}")
+
+  headers = [wrap_br(h, active_limits[i]) for i, h in enumerate(padded[0])]
+  sep = [":---" for _ in range(num_cols)]
+  body = [
+      "| "
+      + " | ".join(wrap_br(cell, active_limits[i]) for i, cell in enumerate(row))
+      + " |"
+      for row in padded[1:]
+  ]
+  return "\n".join(
+      ["| " + " | ".join(headers) + " |", "| " + " | ".join(sep) + " |"] + body
+  )
 
 
-def build_markdown_table(headers: List[str], data_rows: List[List[str]]) -> str:
-    """Build a cleanly padded GitHub-flavored Markdown table string."""
-    col_count = len(headers)
-    clean_headers = [escape_md_cell(h) for h in headers]
-    clean_rows = [[escape_md_cell(cell) for cell in row] for row in data_rows]
+def convert_text_to_csv_and_md(
+    raw_text: str,
+    chunk_size: int = 80,
+    csv_out: str | Path = "chunks.csv",
+    md_out: str | Path = "chunks_table.md",
+    limits: list[int] | None = None,
+) -> str:
+  chunks = split_chunks(raw_text, chunk_size)
+  print(f"Total chunks created: {len(chunks)}")
 
-    widths = [len(h) for h in clean_headers]
-    for row in clean_rows:
-        for idx, cell in enumerate(row):
-            widths[idx] = max(widths[idx], len(cell))
+  rows = [["chunk_id", "char_count", "text"]]
+  for idx, chunk in enumerate(chunks, start=1):
+    rows.append([str(idx), str(len(chunk)), chunk])
 
-    header_line = "| " + " | ".join(
-        clean_headers[i].ljust(widths[i]) for i in range(col_count)
-    ) + " |"
-    sep_line = "| " + " | ".join(
-        "-" * max(3, widths[i]) for i in range(col_count)
-    ) + " |"
-    body_lines = [
-        "| " + " | ".join(row[i].ljust(widths[i]) for i in range(col_count)) + " |"
-        for row in clean_rows
-    ]
+  with open(csv_out, mode="w", encoding="utf-8-sig", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerows(rows)
 
-    return "\n".join([header_line, sep_line] + body_lines) + "\n"
+  md_table = rows_to_markdown(rows, limits=limits)
+  with open(md_out, mode="w", encoding="utf-8") as f:
+    f.write(md_table + ("\n" if md_table else ""))
 
-
-def convert_csv_file(
-    input_path: str,
-    output_path: Optional[str] = None,
-    delimiter: Optional[str] = None,
-) -> Path:
-    """Read a delimited file, convert it to a Markdown table, and write the .md file."""
-    src = Path(input_path)
-    if not src.exists():
-        raise FileNotFoundError("Input file not found: {0}".format(src.resolve()))
-    if not src.is_file():
-        raise IsADirectoryError("Expected a file, got a directory: {0}".format(src.resolve()))
-
-    raw_text = src.read_text(encoding="utf-8-sig")
-    if not raw_text.strip():
-        raise ValueError("Input file is empty: {0}".format(src))
-
-    delim = detect_delimiter(raw_text[:2048], delimiter)
-    rows = parse_rows(raw_text.splitlines(), delim)
-    headers, data_rows = normalize_table_rows(rows)
-    md_text = build_markdown_table(headers, data_rows)
-
-    dst = Path(output_path) if output_path else src.with_suffix(".md")
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text(md_text, encoding="utf-8")
-    return dst
+  return md_table
 
 
-def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Convert CSV or delimited table files into a Markdown table."
+def main() -> None:
+  parser = argparse.ArgumentParser(
+      description="Convert text chunks to CSV and Markdown with <br> wrapping."
+  )
+  parser.add_argument(
+      "--text",
+      type=str,
+      default="",
+      help="Input text string to split into chunks.",
+  )
+  parser.add_argument(
+      "--input-file",
+      type=str,
+      default="",
+      help="Optional path to a .txt file.",
+  )
+  parser.add_argument(
+      "--chunk-size", type=int, default=80, help="Characters per chunk."
+  )
+  parser.add_argument(
+      "--csv-out", type=str, default="chunks.csv", help="Output CSV path."
+  )
+  parser.add_argument(
+      "--md-out",
+      type=str,
+      default="chunks_table.md",
+      help="Output Markdown path.",
+  )
+  parser.add_argument(
+      "--limits",
+      type=int,
+      nargs="*",
+      default=None,
+      help="Optional per-column wrap limits, e.g. --limits 10 12 40",
+  )
+  args = parser.parse_args()
+
+  source_text = args.text
+  if args.input_file:
+    source_text = Path(args.input_file).read_text(encoding="utf-8-sig")
+
+  if not clean_text(source_text):
+    source_text = (
+        "Sample text for chunking into CSV rows and rendering into a wrapped"
+        " Markdown table."
     )
-    parser.add_argument("input_file", help="Path to input .csv, .tsv, or delimited text file")
-    parser.add_argument("-o", "--output", help="Path to output .md file")
-    parser.add_argument(
-        "-d",
-        "--delimiter",
-        help="Explicit delimiter (for example: ',', ';', '\\t', '|')",
-    )
-    args = parser.parse_args(argv)
 
-    try:
-        out_file = convert_csv_file(
-            input_path=args.input_file,
-            output_path=args.output,
-            delimiter=args.delimiter,
-        )
-        print("Wrote Markdown table to: {0}".format(out_file))
-        return 0
-    except Exception as exc:
-        print("Error [{0}]: {1}".format(type(exc).__name__, exc), file=sys.stderr)
-        return 1
+  md = convert_text_to_csv_and_md(
+      raw_text=source_text,
+      chunk_size=args.chunk_size,
+      csv_out=args.csv_out,
+      md_out=args.md_out,
+      limits=args.limits,
+  )
+  print("\n" + md)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+  main()
