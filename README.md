@@ -6,16 +6,9 @@
 
 > **Live Web App:** [https://ananyaja.github.io/markdown-conversion-utilities/](https://ananyaja.github.io/markdown-conversion-utilities/)
 
-Converts raw CSV datasets and structured plain-text notes into clean, properly aligned GitHub Markdown tables and lists.  
-Available both as unified Python CLI scripts (`python/`) for batch automation and a zero-dependency browser interface (`index.html`) with live formatting options.  
-
+Converts delimited CSV files and structured plain-text blocks into clean, properly aligned GitHub Markdown tables and lists.  
+Available both as focused Python CLI scripts (`python/`) for batch pipeline processing and zero-dependency browser utilities (`index.html` and `web/`).  
 Eliminates manual pipe-table alignment and repetitive documentation formatting.
-
-Focused utilities for converting delimited tables and multi-line text blocks into clean Markdown tables.
-
-Built for both script/pipeline processing (Python) and browser execution (HTML/JavaScript).
-
-> **What it does:** Converts raw CSV tables and plain structured notes into clean, properly aligned GitHub Markdown via unified Python CLI scripts (`python/`) or a zero-dependency browser interface (`index.html`). Eliminates manual pipe-table formatting and repetitive documentation cleanup.
 
 ---
 
