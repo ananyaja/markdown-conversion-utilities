@@ -1,339 +1,402 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Markdown Conversion Utilities</title>
-    <style>
-        :root {
-            --bg-color: #f4f5f7;
-            --card-bg: #ffffff;
-            --text-color: #24292e;
-            --sub-text: #586069;
-            --border-color: #d1d5da;
-            --btn-bg: #2ea44f;
-            --btn-hover: #2c974b;
-            --tab-active-bg: #0366d6;
-            --tab-inactive-bg: #e1e4e8;
-            --tab-inactive-text: #586069;
-            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-
-        [data-theme="dark"] {
-            --bg-color: #0d1117;
-            --card-bg: #161b22;
-            --text-color: #c9d1d9;
-            --sub-text: #8b949e;
-            --border-color: #30363d;
-            --btn-bg: #238636;
-            --btn-hover: #2ea043;
-            --tab-active-bg: #1f6feb;
-            --tab-inactive-bg: #21262d;
-            --tab-inactive-text: #8b949e;
-            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 40px 20px;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            transition: background-color 0.2s, color 0.2s;
-        }
-
-        .blog-container {
-            background-color: var(--card-bg);
-            max-width: 800px;
-            width: 100%;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            box-sizing: border-box;
-        }
-
-        .header-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        h2 {
-            font-size: 26px;
-            margin: 0;
-            color: var(--text-color);
-            letter-spacing: -0.5px;
-        }
-
-        .theme-toggle {
-            background: none;
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            padding: 6px 12px;
-            font-size: 13px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .theme-toggle:hover {
-            background-color: var(--border-color);
-        }
-
-        /* Tab Navigation Styles */
-        .tab-nav {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 12px;
-        }
-
-        .tab-btn {
-            background-color: var(--tab-inactive-bg);
-            color: var(--tab-inactive-text);
-            border: none;
-            padding: 8px 16px;
-            font-size: 14px;
-            font-weight: 600;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background-color 0.15s, color 0.15s;
-        }
-
-        .tab-btn.active {
-            background-color: var(--tab-active-bg);
-            color: #ffffff;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        p.subtitle {
-            color: var(--sub-text);
-            font-size: 15px;
-            margin-top: 0;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        textarea {
-            width: 100%;
-            height: 320px;
-            padding: 14px;
-            font-family: monospace;
-            font-size: 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background-color: var(--card-bg);
-            color: var(--text-color);
-            box-sizing: border-box;
-            resize: vertical;
-            line-height: 1.4;
-        }
-
-        textarea:focus {
-            outline: none;
-            border-color: #0366d6;
-            box-shadow: 0 0 0 3px rgba(3, 102, 214, 0.1);
-        }
-
-        button.action-btn {
-            background-color: var(--btn-bg);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            font-size: 14px;
-            font-weight: 600;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: background-color 0.15s;
-        }
-
-        button.action-btn:hover {
-            background-color: var(--btn-hover);
-        }
-
-        pre {
-            background: var(--bg-color);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 16px;
-            overflow-x: auto;
-            font-family: monospace;
-            font-size: 13px;
-            color: var(--text-color);
-            margin-top: 20px;
-            white-space: pre-wrap;
-            line-height: 1.4;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markdown Conversion Utilities</title>
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --border: #d8dee9;
+      --primary: #1f6feb;
+      --primary-hover: #1a5cc8;
+      --text: #1f2328;
+      --muted: #59636e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .panel.active {
+      display: block;
+    }
+    .options-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: #f3f6fa;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    .options-box label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .options-box select {
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .field-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+    textarea {
+      width: 100%;
+      height: 240px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      resize: vertical;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button.action-btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    button.action-btn.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    button.action-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+    .status {
+      font-size: 0.85rem;
+      color: #1a7f37;
+      align-self: center;
+    }
+  </style>
 </head>
-<body data-theme="light">
+<body>
+  <div class="container">
+    <header>
+      <h1>Markdown Conversion Utilities</h1>
+      <p>Convert raw CSV data or plain structured text into clean, ready-to-paste GitHub Markdown.</p>
+    </header>
 
-    <div class="blog-container">
-        <div class="header-container">
-            <h2>Markdown Utilities</h2>
-            <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
-        </div>
-
-        <!-- Tab Buttons -->
-        <div class="tab-nav">
-            <button class="tab-btn active" onclick="switchTab('csv')">CSV to Markdown</button>
-            <button class="tab-btn" onclick="switchTab('text')">Text Chunks to Markdown</button>
-        </div>
-
-        <!-- Tab 1: CSV Converter -->
-        <div id="csvTab" class="tab-content active">
-            <p class="subtitle">Paste your raw CSV text below to instantly generate a clean Markdown table.</p>
-            <textarea id="csvInput" placeholder="Name,Age,Role&#10;Alice,30,Engineer&#10;Bob,25,Designer"></textarea>
-            <br>
-            <button class="action-btn" onclick="convertCSV()">Convert CSV</button>
-            <pre id="csvOutput">Your markdown table output will appear here...</pre>
-            <button id="csvCopyBtn" class="action-btn" onclick="copyToClipboard('csvOutput', 'csvCopyBtn')" style="background-color: #0366d6; display: none;">Copy Markdown</button>
-        </div>
-
-        <!-- Tab 2: Text Chunk Converter -->
-        <div id="textTab" class="tab-content">
-            <p class="subtitle">Paste your 3-line chunk text below (Time Block, Focus Area, Core Activity) to convert it into a table.</p>
-            <textarea id="textInput" placeholder="07:30 AM – 08:00 AM&#10;Morning Routine & Chess&#10;Daily chess tactical analysis..."></textarea>
-            <br>
-            <button class="action-btn" onclick="convertText()">Convert Text Chunks</button>
-            <pre id="textOutput">Your markdown table output will appear here...</pre>
-            <button id="textCopyBtn" class="action-btn" onclick="copyToClipboard('textOutput', 'textCopyBtn')" style="background-color: #0366d6; display: none;">Copy Markdown</button>
-        </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('csv', this)">CSV to Markdown</button>
+      <button class="tab-btn" onclick="switchTab('text', this)">Text to Markdown</button>
     </div>
 
-    <script>
-        function toggleTheme() {
-            const body = document.body;
-            const toggleBtn = document.querySelector('.theme-toggle');
-            if (body.getAttribute('data-theme') === 'light') {
-                body.setAttribute('data-theme', 'dark');
-                toggleBtn.textContent = '☀️ Light Mode';
-            } else {
-                body.setAttribute('data-theme', 'light');
-                toggleBtn.textContent = '🌙 Dark Mode';
-            }
+    <!-- CSV TO MARKDOWN PANEL -->
+    <div id="panel-csv" class="panel active">
+      <div class="options-box">
+        <label>
+          Delimiter:
+          <select id="csv-delimiter" onchange="convertCSV()">
+            <option value=",">Comma (,)</option>
+            <option value=";">Semicolon (;)</option>
+            <option value="\t">Tab (\t)</option>
+            <option value="|">Pipe (|)</option>
+          </select>
+        </label>
+        <label>
+          Alignment:
+          <select id="csv-align" onchange="convertCSV()">
+            <option value="left">Left (:---)</option>
+            <option value="center">Center (:---:)</option>
+            <option value="right">Right (---:)</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="csv-header" checked onchange="convertCSV()" /> First row is header</label>
+        <label><input type="checkbox" id="csv-pad" checked onchange="convertCSV()" /> Align column widths</label>
+        <label><input type="checkbox" id="csv-trim" checked onchange="convertCSV()" /> Trim cell spaces</label>
+      </div>
+
+      <div class="grid">
+        <div class="field-group">
+          <label for="csv-input">Input CSV</label>
+          <textarea id="csv-input" oninput="convertCSV()" placeholder="Name,Role,Status&#10;Alice,Analyst,Active&#10;Bob,Engineer,Pending">Name,Role,Status
+Alice,Analyst,Active
+Bob,Engineer,Pending</textarea>
+        </div>
+        <div class="field-group">
+          <label for="csv-output">Markdown Output</label>
+          <textarea id="csv-output" readonly></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="action-btn primary" onclick="convertCSV()">Convert</button>
+        <button class="action-btn" onclick="copyText('csv-output', 'csv-status')">Copy Markdown</button>
+        <button class="action-btn" onclick="downloadMd('csv-output', 'table.md')">Download .md</button>
+        <button class="action-btn" onclick="clearFields('csv-input', 'csv-output')">Clear</button>
+        <span id="csv-status" class="status"></span>
+      </div>
+    </div>
+
+    <!-- TEXT TO MARKDOWN PANEL -->
+    <div id="panel-text" class="panel">
+      <div class="options-box">
+        <label><input type="checkbox" id="txt-headings" checked onchange="convertText()" /> Convert ALL-CAPS lines to headings (##)</label>
+        <label><input type="checkbox" id="txt-bullets" checked onchange="convertText()" /> Convert lines into bullet list (-)</label>
+        <label><input type="checkbox" id="txt-checklist" onchange="convertText()" /> Format bullets as task checkboxes (- [ ])</label>
+        <label><input type="checkbox" id="txt-bold-keys" checked onchange="convertText()" /> Bold "Key: Value" labels</label>
+        <label><input type="checkbox" id="txt-trim" checked onchange="convertText()" /> Remove extra blank lines</label>
+      </div>
+
+      <div class="grid">
+        <div class="field-group">
+          <label for="txt-input">Input Plain Text</label>
+          <textarea id="txt-input" oninput="convertText()" placeholder="PROJECT NOTES&#10;Owner: Team A&#10;Validate input schema&#10;Export clean summary">PROJECT NOTES
+Owner: Team A
+Validate input schema
+Export clean summary</textarea>
+        </div>
+        <div class="field-group">
+          <label for="txt-output">Markdown Output</label>
+          <textarea id="txt-output" readonly></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="action-btn primary" onclick="convertText()">Convert</button>
+        <button class="action-btn" onclick="copyText('txt-output', 'txt-status')">Copy Markdown</button>
+        <button class="action-btn" onclick="downloadMd('txt-output', 'notes.md')">Download .md</button>
+        <button class="action-btn" onclick="clearFields('txt-input', 'txt-output')">Clear</button>
+        <span id="txt-status" class="status"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + tab).classList.add('active');
+    }
+
+    function parseDelimitedLine(line, delimiter) {
+      const cells = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          cells.push(current);
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      cells.push(current);
+      return cells;
+    }
+
+    function convertCSV() {
+      const raw = document.getElementById('csv-input').value;
+      if (!raw.trim()) {
+        document.getElementById('csv-output').value = '';
+        return;
+      }
+      const delimVal = document.getElementById('csv-delimiter').value;
+      const delimiter = delimVal === '\\t' ? '\t' : delimVal;
+      const align = document.getElementById('csv-align').value;
+      const hasHeader = document.getElementById('csv-header').checked;
+      const padCols = document.getElementById('csv-pad').checked;
+      const trimCells = document.getElementById('csv-trim').checked;
+
+      const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+      let rows = lines.map(line =>
+        parseDelimitedLine(line, delimiter).map(c => {
+          const val = trimCells ? c.trim() : c;
+          return val.replace(/\|/g, '\\|');
+        })
+      );
+
+      const colCount = Math.max(...rows.map(r => r.length));
+      rows = rows.map(r => {
+        while (r.length < colCount) r.push('');
+        return r;
+      });
+
+      if (!hasHeader) {
+        const defaultHeader = Array.from({ length: colCount }, (_, i) => `Column ${i + 1}`);
+        rows.unshift(defaultHeader);
+      }
+
+      const widths = Array.from({ length: colCount }, (_, colIdx) =>
+        padCols ? Math.max(3, ...rows.map(r => r[colIdx].length)) : 3
+      );
+
+      const formatRow = (row) =>
+        '| ' + row.map((cell, i) => (padCols ? cell.padEnd(widths[i], ' ') : cell)).join(' | ') + ' |';
+
+      const sepRow =
+        '| ' +
+        widths.map(w => {
+          if (align === 'center') return ':' + '-'.repeat(Math.max(1, w - 2)) + ':';
+          if (align === 'right') return '-'.repeat(Math.max(2, w - 1)) + ':';
+          return ':' + '-'.repeat(Math.max(2, w - 1));
+        }).join(' | ') +
+        ' |';
+
+      const output = [formatRow(rows[0]), sepRow, ...rows.slice(1).map(formatRow)].join('\n');
+      document.getElementById('csv-output').value = output;
+    }
+
+    function convertText() {
+      const raw = document.getElementById('txt-input').value;
+      if (!raw.trim()) {
+        document.getElementById('txt-output').value = '';
+        return;
+      }
+      const useHeadings = document.getElementById('txt-headings').checked;
+      const useBullets = document.getElementById('txt-bullets').checked;
+      const useChecklist = document.getElementById('txt-checklist').checked;
+      const boldKeys = document.getElementById('txt-bold-keys').checked;
+      const trimBlank = document.getElementById('txt-trim').checked;
+
+      const lines = raw.split(/\r?\n/);
+      const result = [];
+
+      for (let line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          if (!trimBlank) result.push('');
+          continue;
         }
 
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-
-            if (tabName === 'csv') {
-                document.getElementById('csvTab').classList.add('active');
-                document.querySelectorAll('.tab-btn')[0].classList.add('active');
-            } else {
-                document.getElementById('textTab').classList.add('active');
-                document.querySelectorAll('.tab-btn')[1].classList.add('active');
-            }
+        const isAllCaps = useHeadings && trimmed.length > 2 && /^[A-Z0-9\s\-_:]+$/.test(trimmed) && /[A-Z]/.test(trimmed);
+        if (isAllCaps) {
+          result.push(`## ${trimmed}`);
+          continue;
         }
 
-        function parseCSVLine(text) {
-            let row = [];
-            let inQuotes = false;
-            let currentVal = '';
-            for (let i = 0; i < text.length; i++) {
-                let char = text[i];
-                let nextChar = text[i+1];
-                if (char === '"') {
-                    if (inQuotes && nextChar === '"') { currentVal += '"'; i++; }
-                    else { inQuotes = !inQuotes; }
-                } else if (char === ',' && !inQuotes) {
-                    row.push(currentVal.trim());
-                    currentVal = '';
-                } else {
-                    currentVal += char;
-                }
-            }
-            row.push(currentVal.trim());
-            return row;
+        let processed = trimmed.replace(/^[-*•]\s+/, '');
+        if (boldKeys && /^[^:]{2,35}:\s+.+/.test(processed)) {
+          processed = processed.replace(/^([^:]+):\s*(.+)$/, '**$1:** $2');
         }
 
-        function convertCSV() {
-            const rawText = document.getElementById('csvInput').value.trim();
-            const outputElement = document.getElementById('csvOutput');
-            const copyBtn = document.getElementById('csvCopyBtn');
-
-            if (!rawText) {
-                outputElement.textContent = "Please paste some CSV text first.";
-                copyBtn.style.display = 'none';
-                return;
-            }
-
-            const lines = rawText.split(/\r?\n/).filter(line => line.trim() !== '');
-            let markdownRows = lines.map(line => parseCSVLine(line));
-
-            if (markdownRows.length === 0) return;
-
-            let header = markdownRows[0];
-            let colCount = header.length;
-            let mdLines = [];
-
-            mdLines.push('| ' + header.join(' | ') + ' |');
-            mdLines.push('| ' + Array(colCount).fill(':---').join(' | ') + ' |');
-
-            for (let i = 1; i < markdownRows.length; i++) {
-                let row = markdownRows[i];
-                while (row.length < colCount) row.push('');
-                mdLines.push('| ' + row.slice(0, colCount).join(' | ') + ' |');
-            }
-
-            outputElement.textContent = mdLines.join('\n');
-            copyBtn.style.display = 'inline-block';
+        if (useChecklist) {
+          result.push(`- [ ] ${processed}`);
+        } else if (useBullets) {
+          result.push(`- ${processed}`);
+        } else {
+          result.push(processed);
         }
+      }
 
-        function convertText() {
-            const rawData = document.getElementById('textInput').value;
-            const outputElement = document.getElementById('textOutput');
-            const copyBtn = document.getElementById('textCopyBtn');
+      document.getElementById('txt-output').value = result.join('\n');
+    }
 
-            const lines = rawData.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
+    function copyText(textareaId, statusId) {
+      const el = document.getElementById(textareaId);
+      if (!el.value) return;
+      navigator.clipboard.writeText(el.value).then(() => {
+        const status = document.getElementById(statusId);
+        status.textContent = 'Copied!';
+        setTimeout(() => (status.textContent = ''), 2000);
+      });
+    }
 
-            if (lines.length < 3) {
-                outputElement.textContent = "Please provide enough lines (chunks of 3: Time Block, Focus Area, Activity).";
-                copyBtn.style.display = 'none';
-                return;
-            }
+    function downloadMd(textareaId, filename) {
+      const content = document.getElementById(textareaId).value;
+      if (!content) return;
+      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
-            let mdLines = [
-                "| Time Block | Focus Area | Core Activity & Deliverables |",
-                "| :--- | :--- | :--- |"
-            ];
+    function clearFields(inId, outId) {
+      document.getElementById(inId).value = '';
+      document.getElementById(outId).value = '';
+    }
 
-            for (let i = 0; i <= lines.length - 3; i += 3) {
-                let timeBlock = lines[i];
-                let focusArea = lines[i+1];
-                let description = lines[i+2].replace(/"/g, '');
-                mdLines.push(`| ${timeBlock} | ${focusArea} | ${description} |`);
-            }
-
-            outputElement.textContent = mdLines.join('\n');
-            copyBtn.style.display = 'inline-block';
-        }
-
-        function copyToClipboard(elementId, btnId) {
-            const textToCopy = document.getElementById(elementId).textContent;
-            navigator.clipboard.writeText(textToCopy).then(() => {
-                const btn = document.getElementById(btnId);
-                const originalText = btn.textContent;
-                btn.textContent = 'Copied!';
-                setTimeout(() => { btn.textContent = originalText; }, 2000);
-            });
-        }
-    </script>
-
+    convertCSV();
+    convertText();
+  </script>
 </body>
 </html>
